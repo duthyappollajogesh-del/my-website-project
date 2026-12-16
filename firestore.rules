@@ -1,0 +1,304 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'duthyappollajogesh@gmail.com';
+    }
+
+    function isValidDateKey(val) {
+      return val is string && val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'path', 'religion', 'language',
+        'selectedGuideId', 'coins', 'chantTotal', 'theme',
+        'consentLocation', 'consentMic', 'consentPhotos', 'dpdpAccepted',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'displayName', 'path', 'religion', 'language',
+        'selectedGuideId', 'coins', 'chantTotal', 'theme',
+        'consentLocation', 'consentMic', 'consentPhotos', 'dpdpAccepted',
+        'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.uid == userId
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+      && data.path in ['theist', 'atheist']
+      && data.religion in ['hindu', 'muslim', 'christian', 'buddhist', 'sikh', 'jain', 'other', 'none']
+      && data.language in ['en', 'te', 'hi', 'ta', 'ur']
+      && data.selectedGuideId is string && data.selectedGuideId.size() >= 1 && data.selectedGuideId.size() <= 100
+      && data.coins is number && data.coins >= 0 && data.coins <= 1000000
+      && data.chantTotal is number && data.chantTotal >= 0 && data.chantTotal <= 10000000
+      && data.theme in ['light', 'dark']
+      && data.consentLocation is bool
+      && data.consentMic is bool
+      && data.consentPhotos is bool
+      && data.dpdpAccepted is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomGuide(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'name', 'tradition', 'description', 'voiceName', 'imageDataUrl', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'name', 'tradition', 'description', 'voiceName', 'imageDataUrl', 'createdAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == userId
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+      && data.tradition is string && data.tradition.size() >= 1 && data.tradition.size() <= 40
+      && data.description is string && data.description.size() <= 300
+      && data.voiceName in ['Kore', 'Puck', 'Charon', 'Fenrir', 'Zephyr']
+      && data.imageDataUrl is string && data.imageDataUrl.size() <= 120000
+      && data.createdAt is timestamp;
+    }
+
+    function isValidDiaryEntry(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'dateKey', 'mood', 'content', 'goodActions', 'improvements',
+        'isEncrypted', 'inputMethod', 'aiReflection', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'dateKey', 'mood', 'content', 'goodActions', 'improvements',
+        'isEncrypted', 'inputMethod', 'aiReflection', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == userId
+      && isValidDateKey(data.dateKey)
+      && data.mood in ['peaceful', 'grateful', 'anxious', 'heavy', 'motivated', 'reflective']
+      && data.content is string && data.content.size() <= 8000
+      && data.goodActions is string && data.goodActions.size() <= 1000
+      && data.improvements is string && data.improvements.size() <= 1000
+      && data.isEncrypted is bool
+      && data.inputMethod in ['text', 'voice', 'handwriting', 'stylus']
+      && data.aiReflection is string && data.aiReflection.size() <= 2000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidGrowthTask(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'title', 'category', 'dateKey', 'completed', 'coinsReward', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'title', 'category', 'dateKey', 'completed', 'coinsReward', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == userId
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+      && data.category in ['kindness', 'mindfulness', 'study', 'wellness', 'service']
+      && isValidDateKey(data.dateKey)
+      && data.completed is bool
+      && data.coinsReward is number && data.coinsReward >= 1 && data.coinsReward <= 100
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidChantSession(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'mantraOrFocus', 'count', 'targetCount', 'durationSeconds', 'method', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'mantraOrFocus', 'count', 'targetCount', 'durationSeconds', 'method', 'createdAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == userId
+      && data.mantraOrFocus is string && data.mantraOrFocus.size() >= 1 && data.mantraOrFocus.size() <= 120
+      && data.count is number && data.count >= 1 && data.count <= 10000
+      && data.targetCount is number && data.targetCount >= 1 && data.targetCount <= 10000
+      && data.durationSeconds is number && data.durationSeconds >= 0 && data.durationSeconds <= 86400
+      && data.method in ['voice', 'tap']
+      && data.createdAt is timestamp;
+    }
+
+    function isValidCommunityReport(data, reporterId) {
+      return data.keys().hasAll(['reporterId', 'targetType', 'reason', 'status', 'createdAt'])
+      && data.keys().hasOnly(['reporterId', 'targetType', 'reason', 'status', 'createdAt'])
+      && isValidId(data.reporterId)
+      && data.reporterId == reporterId
+      && data.targetType in ['guide_response', 'place', 'event', 'general']
+      && data.reason is string && data.reason.size() >= 3 && data.reason.size() <= 500
+      && data.status in ['open', 'reviewed']
+      && data.createdAt is timestamp;
+    }
+
+    function isValidSavedWallpaper(data, userId, wallpaperId) {
+      return data.keys().hasAll([
+        'ownerId', 'wallpaperId', 'title', 'tradition', 'imageUrl', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'wallpaperId', 'title', 'tradition', 'imageUrl', 'createdAt'
+      ])
+      && isValidId(data.ownerId)
+      && data.ownerId == userId
+      && isValidId(data.wallpaperId)
+      && data.wallpaperId == wallpaperId
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+      && data.tradition is string && data.tradition.size() >= 1 && data.tradition.size() <= 60
+      && data.imageUrl is string && data.imageUrl.size() <= 120000
+      && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().coins == 0
+        && incoming().chantTotal == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'path', 'religion', 'language', 'selectedGuideId',
+            'theme', 'consentLocation', 'consentMic', 'consentPhotos', 'dpdpAccepted', 'updatedAt'
+          ])
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'updatedAt'])
+            && incoming().coins >= 0
+            && incoming().coins <= existing().coins + 100
+          )
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['chantTotal', 'coins', 'updatedAt'])
+            && incoming().chantTotal >= existing().chantTotal
+            && incoming().chantTotal <= existing().chantTotal + 1080
+            && incoming().coins >= existing().coins
+            && incoming().coins <= existing().coins + 50
+          )
+        );
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /customGuides/{guideId} {
+        allow get: if isValidId(userId) && isValidId(guideId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(guideId)
+          && isOwner(userId)
+          && isValidCustomGuide(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(guideId) && isOwner(userId);
+      }
+
+      match /diaryEntries/{entryId} {
+        allow get: if isValidId(userId) && isValidId(entryId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(entryId)
+          && isOwner(userId)
+          && isValidDiaryEntry(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(entryId)
+          && isOwner(userId)
+          && isValidDiaryEntry(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'mood', 'content', 'goodActions', 'improvements',
+            'isEncrypted', 'inputMethod', 'aiReflection', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(entryId) && isOwner(userId);
+      }
+
+      match /tasks/{taskId} {
+        allow get: if isValidId(userId) && isValidId(taskId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(taskId)
+          && isOwner(userId)
+          && isValidGrowthTask(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(taskId)
+          && isOwner(userId)
+          && isValidGrowthTask(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && existing().completed == false
+          && incoming().completed == true
+          && incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(taskId) && isOwner(userId);
+      }
+
+      match /chantSessions/{sessionId} {
+        allow get: if isValidId(userId) && isValidId(sessionId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(sessionId)
+          && isOwner(userId)
+          && isValidChantSession(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(sessionId) && isOwner(userId);
+      }
+
+      match /savedWallpapers/{wallpaperId} {
+        allow get: if isValidId(userId) && isValidId(wallpaperId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(wallpaperId)
+          && isOwner(userId)
+          && isValidSavedWallpaper(incoming(), userId, wallpaperId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(wallpaperId) && isOwner(userId);
+      }
+    }
+
+    match /communityReports/{reportId} {
+      allow get: if isValidId(reportId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(reportId)
+        && isVerifiedUser()
+        && isValidCommunityReport(incoming(), request.auth.uid)
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(reportId)
+        && isAdmin()
+        && isValidCommunityReport(incoming(), existing().reporterId)
+        && incoming().reporterId == existing().reporterId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(reportId) && isAdmin();
+    }
+  }
+}

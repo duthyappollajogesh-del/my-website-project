@@ -1,0 +1,6 @@
+{
+  "name": "Pathlight",
+  "description": "A peaceful, respectful sanctuary for verified spiritual wisdom, secular psychology, private journaling, chanting, and daily personal growth.",
+  "requestFramePermissions": ["microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,188 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, .font-display {
+    font-family: 'Fraunces', ui-serif, Georgia, serif;
+    text-wrap: balance;
+  }
+
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Tactile 3D colourful widget elevation system */
+.widget-3d {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    0 5px 0 rgba(180, 140, 95, 0.14),
+    0 14px 28px -8px rgba(15, 23, 42, 0.10);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark .widget-3d {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 5px 0 rgba(2, 6, 23, 0.55),
+    0 16px 32px -10px rgba(2, 6, 23, 0.65);
+}
+
+.widget-3d-tile {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 3px 0 rgba(148, 163, 184, 0.18),
+    0 8px 16px -6px rgba(15, 23, 42, 0.08);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease;
+}
+
+.dark .widget-3d-tile {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 3px 0 rgba(2, 6, 23, 0.5),
+    0 10px 20px -6px rgba(2, 6, 23, 0.5);
+}
+
+.widget-3d-tile:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    0 5px 0 rgba(148, 163, 184, 0.22),
+    0 14px 24px -6px rgba(15, 23, 42, 0.13);
+}
+
+.dark .widget-3d-tile:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 5px 0 rgba(2, 6, 23, 0.6),
+    0 16px 28px -8px rgba(2, 6, 23, 0.72);
+}
+
+.btn-3d {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 3px 0 rgba(15, 23, 42, 0.18),
+    0 6px 12px -4px rgba(15, 23, 42, 0.14);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1), filter 140ms ease;
+}
+
+.btn-3d:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+
+.btn-3d:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 0 rgba(15, 23, 42, 0.18),
+    0 2px 5px -2px rgba(15, 23, 42, 0.12);
+}
+
+.orb-3d {
+  box-shadow:
+    inset 0 4px 10px rgba(255, 255, 255, 0.85),
+    inset 0 -6px 14px rgba(15, 23, 42, 0.10),
+    0 10px 22px -6px rgba(124, 58, 237, 0.24),
+    0 4px 0 rgba(139, 92, 246, 0.18);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease;
+}
+
+.dark .orb-3d {
+  box-shadow:
+    inset 0 2px 6px rgba(255, 255, 255, 0.12),
+    inset 0 -8px 18px rgba(2, 6, 23, 0.55),
+    0 12px 24px -6px rgba(2, 6, 23, 0.65),
+    0 4px 0 rgba(2, 6, 23, 0.6);
+}
+
+.orb-3d:active {
+  transform: scale(0.97) translateY(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .widget-3d,
+  .widget-3d-tile,
+  .btn-3d,
+  .orb-3d {
+    transition: none;
+  }
+  .widget-3d-tile:hover,
+  .btn-3d:hover:not(:disabled),
+  .btn-3d:active:not(:disabled),
+  .orb-3d:active {
+    transform: none;
+  }
+  .god-living-idle,
+  .god-talking-motion,
+  .god-aura-ripple {
+    animation: none !important;
+  }
+}
+
+@keyframes godBreath {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.018);
+  }
+}
+
+@keyframes godTalkSway {
+  0% {
+    transform: perspective(900px) translateY(0px) rotateY(-1.6deg) rotateZ(-0.6deg) scale(1.02);
+  }
+  20% {
+    transform: perspective(900px) translateY(-5px) rotateY(1.2deg) rotateZ(0.5deg) scale(1.04);
+  }
+  42% {
+    transform: perspective(900px) translateY(-2px) rotateY(2deg) rotateZ(0.8deg) scale(1.03);
+  }
+  68% {
+    transform: perspective(900px) translateY(-6px) rotateY(-1.2deg) rotateZ(-0.4deg) scale(1.045);
+  }
+  85% {
+    transform: perspective(900px) translateY(-2px) rotateY(0.8deg) rotateZ(0.3deg) scale(1.025);
+  }
+  100% {
+    transform: perspective(900px) translateY(0px) rotateY(-1.6deg) rotateZ(-0.6deg) scale(1.02);
+  }
+}
+
+@keyframes godAuraRipple {
+  0%, 100% {
+    opacity: 0.48;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.05);
+  }
+}
+
+.god-living-idle {
+  animation: godBreath 5.2s ease-in-out infinite;
+  transform-origin: center 75%;
+}
+
+.god-talking-motion {
+  animation: godTalkSway 3.2s ease-in-out infinite;
+  transform-origin: center 70%;
+}
+
+.god-aura-ripple {
+  animation: godAuraRipple 1.6s ease-in-out infinite;
+}
+
+

@@ -1,0 +1,352 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user settings, chosen path, religion, language, consents, and growth coin balance.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "path": {
+          "type": "string",
+          "enum": ["theist", "atheist"]
+        },
+        "religion": {
+          "type": "string",
+          "enum": ["hindu", "muslim", "christian", "buddhist", "sikh", "jain", "other", "none"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "te", "hi", "ta", "ur"]
+        },
+        "selectedGuideId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "coins": {
+          "type": "number"
+        },
+        "chantTotal": {
+          "type": "number"
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "consentLocation": {
+          "type": "boolean"
+        },
+        "consentMic": {
+          "type": "boolean"
+        },
+        "consentPhotos": {
+          "type": "boolean"
+        },
+        "dpdpAccepted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "path",
+        "religion",
+        "language",
+        "selectedGuideId",
+        "coins",
+        "chantTotal",
+        "theme",
+        "consentLocation",
+        "consentMic",
+        "consentPhotos",
+        "dpdpAccepted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomGuide": {
+      "title": "CustomGuide",
+      "description": "User-created regional deity or personal guide profile with optional uploaded photo and voice.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "tradition": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "voiceName": {
+          "type": "string",
+          "enum": ["Kore", "Puck", "Charon", "Fenrir", "Zephyr"]
+        },
+        "imageDataUrl": {
+          "type": "string",
+          "maxLength": 120000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "tradition", "description", "voiceName", "imageDataUrl", "createdAt"]
+    },
+    "DiaryEntry": {
+      "title": "DiaryEntry",
+      "description": "Private daily reflection diary supporting plaintext or client-encrypted payloads.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "mood": {
+          "type": "string",
+          "enum": ["peaceful", "grateful", "anxious", "heavy", "motivated", "reflective"]
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "goodActions": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "improvements": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "isEncrypted": {
+          "type": "boolean"
+        },
+        "inputMethod": {
+          "type": "string",
+          "enum": ["text", "voice", "handwriting", "stylus"]
+        },
+        "aiReflection": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "dateKey",
+        "mood",
+        "content",
+        "goodActions",
+        "improvements",
+        "isEncrypted",
+        "inputMethod",
+        "aiReflection",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GrowthTask": {
+      "title": "GrowthTask",
+      "description": "Daily good-deed and self-growth task earning growth coins.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["kindness", "mindfulness", "study", "wellness", "service"]
+        },
+        "dateKey": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "coinsReward": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "category", "dateKey", "completed", "coinsReward", "createdAt", "updatedAt"]
+    },
+    "ChantSession": {
+      "title": "ChantSession",
+      "description": "Completed chanting or focus timer session.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mantraOrFocus": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "count": {
+          "type": "number"
+        },
+        "targetCount": {
+          "type": "number"
+        },
+        "durationSeconds": {
+          "type": "number"
+        },
+        "method": {
+          "type": "string",
+          "enum": ["voice", "tap"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "mantraOrFocus", "count", "targetCount", "durationSeconds", "method", "createdAt"]
+    },
+    "SavedWallpaper": {
+      "title": "SavedWallpaper",
+      "description": "User-saved devotional or peaceful wallpaper item.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "wallpaperId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "tradition": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 120000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "wallpaperId", "title", "tradition", "imageUrl", "createdAt"]
+    },
+    "CommunityReport": {
+      "title": "CommunityReport",
+      "description": "Safety and content moderation report submitted by users.",
+      "type": "object",
+      "properties": {
+        "reporterId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetType": {
+          "type": "string",
+          "enum": ["guide_response", "place", "event", "general"]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "reviewed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["reporterId", "targetType", "reason", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile and path/language preferences."
+    },
+    "/users/{userId}/customGuides/{guideId}": {
+      "schema": { "$ref": "#/entities/CustomGuide" },
+      "description": "Owner-only custom regional deity or personal guide definitions."
+    },
+    "/users/{userId}/diaryEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/DiaryEntry" },
+      "description": "Owner-only encrypted or private daily diary entries."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/GrowthTask" },
+      "description": "Owner-only daily growth and good-deed tasks."
+    },
+    "/users/{userId}/chantSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ChantSession" },
+      "description": "Owner-only chanting and focus timer session logs."
+    },
+    "/users/{userId}/savedWallpapers/{wallpaperId}": {
+      "schema": { "$ref": "#/entities/SavedWallpaper" },
+      "description": "Owner-only saved devotional and peaceful wallpapers."
+    },
+    "/communityReports/{reportId}": {
+      "schema": { "$ref": "#/entities/CommunityReport" },
+      "description": "Moderation reports creatable by verified users, readable/reviewable by admin."
+    }
+  }
+}
